@@ -50,9 +50,8 @@ def python_tuple_lines(entries):
     lines = []
     for e in entries:
         if e.endswith("*"):
-            # validator does plain endswith() matching, not regex -- it can't
-            # express a "suffix + any prefix" glob, so glob entries are
-            # skipped here (they still apply to the Caddyfile ban/log side).
+            # glob entries go in WILDCARD_IP_DNS_GLOBS instead (see
+            # python_glob_lines) -- they're block-only, never allow-listed.
             continue
         if e == "local-ip.co":
             # the validator's allow-regex only recognizes the real service's
@@ -61,6 +60,10 @@ def python_tuple_lines(entries):
             e = "my.local-ip.co"
         lines.append(f'    "{e}",')
     return lines
+
+
+def python_glob_lines(entries):
+    return [f'    "{e[:-1]}",' for e in entries if e.endswith("*")]
 
 
 def replace_between_markers(text, replacement_lines, indent=""):
@@ -98,10 +101,11 @@ def sync_caddyfile(path, alternation, indent=""):
     return False
 
 
-def sync_python_file(path, tuple_lines):
+def sync_python_file(path, tuple_lines, glob_lines):
     with open(path) as f:
         text = f.read()
-    lines = ["WILDCARD_IP_DNS_SUFFIXES = ("] + tuple_lines + [")"]
+    lines = (["WILDCARD_IP_DNS_SUFFIXES = ("] + tuple_lines + [")"]
+             + ["WILDCARD_IP_DNS_GLOBS = ("] + glob_lines + [")"])
     new_text = replace_between_markers(text, lines)
     if new_text is None:
         print(f"WARNING: no marker block found in {path}, skipped", file=sys.stderr)
@@ -122,13 +126,14 @@ def main():
 
     alternation = regex_alternation(entries)
     tuple_lines = python_tuple_lines(entries)
+    glob_lines = python_glob_lines(entries)
 
     changed = []
     if sync_caddyfile("/home/www/Caddyfile", alternation, indent="    "):
         changed.append("caddyfile")
-    if sync_python_file("/home/www/validator/server.py", tuple_lines):
+    if sync_python_file("/home/www/validator/server.py", tuple_lines, glob_lines):
         changed.append("validator")
-    sync_python_file("/home/www/validator/test_domains.py", tuple_lines)
+    sync_python_file("/home/www/validator/test_domains.py", tuple_lines, glob_lines)
     sync_caddyfile("/home/www/anti-scanner-kit/Caddyfile.snippet", alternation)  # template, no reload
 
     if not changed:

@@ -32,3 +32,5 @@ xip.lhjmmc.cn
 glueops-testing*
 nar0.com
 toip.io
+dns.navy
+anyip.dev

@@ -44,13 +44,6 @@ RUN find /site/ultraviolet-proxy/Ultraviolet-App/Ultraviolet-Static/public/ -typ
     mv /site/ultraviolet-proxy/Ultraviolet-App/Ultraviolet-Static/public/uv/uv.config.js \
        /site/ultraviolet-proxy/Ultraviolet-App/Ultraviolet-Static/public/uv/uv.conf.js
 RUN sed -i 's|uv/uv.|ultrav/uv.|g' /site/ultraviolet-proxy/Ultraviolet-App/Ultraviolet-Static/public/index.html
-# Fix paths on Scramjet
-RUN sed -i 's|/~/sj/|/sjp/~/sj/|g; s|/kworpjet/kworpjet.js|/sjp/sj/sj.js|g; s|/controller/controller.inject.js|/sjp/controller/controller.inject.js|g; s|/kworpjet/kworpjet.wasm|/sjp/sj/sj.wasm|g; s|/libcurl/index.mjs|/sjp/libcurl/index.mjs|g; s|/dark-inject.js|/sjp/dark-inject.js|g' \
-        /site/scramjet-proxy/public/index.js
-RUN sed -i 's|/controller/controller.sw.js|/sjp/controller/controller.sw.js|g; s|/config.js|/sjp/config.js|g' \
-        /site/scramjet-proxy/public/sw.js
-RUN sed -i 's|/kworpjet/kworpjet.js|/sjp/sj/sj.js|g; s|/controller/controller.api.js|/sjp/controller/controller.api.js|g; s|/kworpjet-utils/kworpjet-utils.js|/sjp/sju/sju.js|g' \
-        /site/scramjet-proxy/public/index.html
 
 # Grab main server through modifications
 RUN cp /site/website-server-modifications/server.js /site/server.js
@@ -59,7 +52,7 @@ RUN if [ -n "${notVPS}" ]; then \
     mv /site/bestspark-web-ports/ /site/ports/; \
 fi
 # -------- Stage 2: run Node.js server --------
-FROM node:20-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 
