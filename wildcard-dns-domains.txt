@@ -34,3 +34,4 @@ nar0.com
 toip.io
 dns.navy
 anyip.dev
+dyn.tcadmin.net

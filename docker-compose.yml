@@ -13,9 +13,12 @@ services:
       - ./caddy-errors:/etc/caddy/errors
       - /home/www/studyready:/studyready
       - ./caddy-logs:/var/log/caddy
+      - ./studyready-ips.caddy:/etc/caddy/studyready-ips.caddy:ro
+      - ./cloudfront-proxies.caddy:/etc/caddy/cloudfront-proxies.caddy:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
+    mem_limit: 512m
     depends_on:
       - validator
     networks:
@@ -27,10 +30,25 @@ services:
     command: python server.py
     volumes:
       - ./validator:/app
+    env_file: caddy.env
     networks:
       - web
     restart: unless-stopped
-  
+    mem_limit: 256m
+
+  coredns:
+    image: coredns/coredns:latest
+    container_name: coredns
+    command: -conf /etc/coredns/Corefile
+    volumes:
+      - ./coredns:/etc/coredns:ro
+    ports:
+      # Bound to the public IP only -- systemd-resolved holds 127.0.0.53:53
+      - "15.204.67.205:53:53/udp"
+      - "15.204.67.205:53:53/tcp"
+    restart: unless-stopped
+    mem_limit: 128m
+
   discord-bot:
     build: ./linewize-checker
     container_name: discord-bot
@@ -41,6 +59,7 @@ services:
     networks:
       - web
     restart: unless-stopped
+    mem_limit: 1536m
 
   bestspark-site:
     build: .
@@ -51,6 +70,8 @@ services:
       - /home/ubuntu/gitig/website-server-modifications/server.js:/app/server.js
       - /home/www/BestSpark687090/games/sw.js:/app/BestSpark687090/games/sw.js
       - /home/www/BestSpark687090/index.html:/app/BestSpark687090/index.html
+      - /home/www/BestSpark687090/splashes.txt:/app/BestSpark687090/splashes.txt
+      - /home/www/BestSpark687090/games/splashes.txt:/app/BestSpark687090/games/splashes.txt
     ports:
       - "6870:8080"
     expose:
@@ -61,6 +82,7 @@ services:
       - caddy
       - validator
     restart: unless-stopped
+    mem_limit: 1g
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/ping"]
       interval: 30s
@@ -76,6 +98,7 @@ services:
     networks:
       - web
     restart: unless-stopped
+    mem_limit: 512m
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/ping"]
       interval: 30s
