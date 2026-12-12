@@ -30,7 +30,7 @@ docker compose up -d
 | `bestspark-site` | Built from `./Dockerfile`, Fastify server on 8080 (host 6870) |
 | `todo` | `todo/`, small Express app on 3000 at todo.bestspark.org; data in `todo/data/` (not tracked) |
 
-Outside this compose file: `status/` has its own compose (Uptime Kuma, status.bestspark.org); host processes on `:3131` (`/sparky/`, basic auth) and `:7047` (`vortex-chat`, `/vortex/`); the mail stack behind `172.20.0.1:81`.
+Outside this compose file: `status/` has its own compose (Uptime Kuma, status.bestspark.org); host processes on `:3131` (`/sparky/`, basic auth) and `:7047` (`vortex-chat`, `/vortex/`). Mail is **mox** in `/home/mail` (own compose, host networking): Caddy proxies mail.bestspark.org / mta-sts / autoconfig to its web listener on `:81`, and mox reads its TLS certs from Caddy's `www_caddy_data` volume, so renaming that volume or the compose project breaks mail. (`/home/www/mail-server/` is an unused empty folder.)
 
 ## bestspark-site image
 
