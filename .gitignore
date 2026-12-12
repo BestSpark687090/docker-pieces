@@ -10,6 +10,7 @@
 !sync-wildcard-domains.py
 !wildcard-dns-domains.txt
 !ban-scanner-subnets.py
+!CLAUDE.md
 
 # Secrets — never commit
 caddy.env
