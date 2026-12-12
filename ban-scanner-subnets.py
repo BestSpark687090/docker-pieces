@@ -21,7 +21,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 LOG_PATH = "/home/www/caddy-logs/bad-hosts.log"
-BANNED_IPS_FILE = "/home/www/banned-ips.txt"
+BANNED_IPS_FILE = "/home/www/banned-ips/banned-ips.txt"
 LOOKBACK_DAYS = 3
 MIN_UNIQUE_IPS = 15  # out of 254 in a /24
 

@@ -13,3 +13,20 @@
 
 # Secrets — never commit
 caddy.env
+
+# Files docker-compose mounts / Caddy imports
+!cloudfront-proxies.caddy
+!studyready-ips.caddy
+!validator/
+!validator/**
+!coredns/
+!coredns/**
+!caddy-errors/
+!caddy-errors/**
+!todo/
+!todo/**
+
+# Re-ignore junk inside allowed folders
+__pycache__/
+todo/data/
+.claude/
