@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `/home/www` is the VPS for **bestspark.org**. This repo (`BestSpark687090/docker-pieces`, **public**) tracks only the infra files: everything is ignored by a `*` rule in `.gitignore` and individual files/folders are un-ignored with `!`. Never un-ignore secrets (`caddy.env`, `myaddr-key.txt`).
 
-Several subfolders are their own git repos and are **not** part of this one: `BestSpark687090/`, `linewize-checker/`, `docker-mcp/`, `ports/` (bestspark-web-ports), `singlefiles/`, `studyready/`, `stupid-singlefile/`, and `banned-ips/` (private).
+Several subfolders are their own git repos and are **not** part of this one: `BestSpark687090/`, `linewize-checker/`, `docker-mcp/`, `ports/` (bestspark-web-ports), `singlefiles/`, `studyready/`, `stupid-singlefile/`, `validator/` (bestspark-validator, private), `todo/` (bestspark-todo, private), and `banned-ips/` (private).
 
 ## Running Services
 
@@ -45,7 +45,7 @@ Stage 2 is `node:24-alpine` running `server.js` from `website-server-modificatio
 - **On-demand TLS** for any hostname the validator approves; Let's Encrypt first, ZeroSSL fallback (EAB keys from env).
 - **CloudFront**: `cloudfront-proxies.caddy` lists CloudFront's edge ranges as trusted proxies, so the client IP comes from `X-Forwarded-For`.
 - **studyready**: visitors from IPs in `studyready-ips.caddy` get only the `/studyready` static site on any domain. Edit `force-studyready-ips.txt`, then regenerate with `sync-studyready-ips.py`.
-- **Wildcard-IP DNS hosts** (nip.io, sslip.io, ...) are listed in `wildcard-dns-domains.txt`. `sync-wildcard-domains.py` writes that list into marked blocks in both `Caddyfile` and `validator/server.py`; never edit those blocks by hand.
+- **Wildcard-IP DNS hosts** (nip.io, sslip.io, ...) are listed in `wildcard-dns-domains.txt`. `sync-wildcard-domains.py` writes that list into marked blocks in both `Caddyfile` and `validator/server.py` (and `test_domains.py`); never edit those blocks by hand. Those validator changes land in the bestspark-validator repo, so commit them there.
 - **Scanner bans**: requests to those hosts are logged to `caddy-logs/`. `ban-scanner-subnets.py` (systemd `ban-scanner-subnets.timer`) bans subnets via iptables in the `DOCKER-USER` chain and records them in `banned-ips/banned-ips.txt`.
 
 ## Related repos
