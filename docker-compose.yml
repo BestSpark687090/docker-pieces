@@ -106,6 +106,25 @@ services:
       retries: 3
       start_period: 10s
 
+  spark-ai:
+    build: ./spark-ai
+    container_name: spark-ai
+    env_file: spark-ai/.env
+    # live copies, so edits only need `docker compose restart spark-ai`
+    volumes:
+      - ./spark-ai:/app:ro
+      - ./spark-ai/logs:/app/logs
+    networks:
+      - web
+    restart: unless-stopped
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
 networks:
   web:
     driver: bridge
